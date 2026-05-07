@@ -1,20 +1,7 @@
-import React, { useState, useEffect, useCallback } from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-  TextInput,
-  TouchableOpacity,
-  KeyboardAvoidingView,
-  Platform,
-  Alert,
-  ActivityIndicator,
-  ScrollView,
-} from 'react-native';
+import React, { useState, useCallback } from 'react';
+import { View, Text, StyleSheet, TextInput, TouchableOpacity, KeyboardAvoidingView, Platform, Alert, ScrollView, ActivityIndicator } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
-import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
 import { getNoteById, updateNote, deleteNote } from '../utils/storage';
-import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS } from '../utils/theme';
 
 const NoteDetailScreen = ({ route, navigation }) => {
   const { noteId } = route.params;
@@ -25,196 +12,82 @@ const NoteDetailScreen = ({ route, navigation }) => {
   const [loading, setLoading] = useState(true);
   const [hasChanges, setHasChanges] = useState(false);
 
-  useFocusEffect(
-    useCallback(() => {
-      loadNote();
-    }, [noteId])
-  );
+  useFocusEffect(useCallback(() => { loadNote(); }, [noteId]));
 
   const loadNote = async () => {
     setLoading(true);
-    const fetchedNote = await getNoteById(noteId);
-    if (fetchedNote) {
-      setNote(fetchedNote);
-      setTitle(fetchedNote.title);
-      setContent(fetchedNote.content);
+    const fetched = await getNoteById(noteId);
+    if (fetched) {
+      setNote(fetched);
+      setTitle(fetched.title);
+      setContent(fetched.content);
       setIsEditing(false);
       setHasChanges(false);
     }
     setLoading(false);
   };
 
-  const handleTitleChange = (text) => {
-    setTitle(text);
-    setHasChanges(true);
-  };
-
-  const handleContentChange = (text) => {
-    setContent(text);
-    setHasChanges(true);
-  };
-
   const handleSave = async () => {
     if (hasChanges) {
       const updated = await updateNote(noteId, title, content);
-      if (updated) {
-        setNote(updated);
-        setIsEditing(false);
-        setHasChanges(false);
-      }
-    } else {
-      setIsEditing(false);
+      if (updated) { setNote(updated); setHasChanges(false); }
     }
-  };
-
-  const handleDelete = () => {
-    Alert.alert('Delete Note', 'Are you sure you want to delete this note permanently?', [
-      { text: 'Cancel', onPress: () => {} },
-      {
-        text: 'Delete',
-        onPress: async () => {
-          await deleteNote(noteId);
-          navigation.goBack();
-        },
-      },
-    ]);
+    setIsEditing(false);
   };
 
   const handleCancel = () => {
     if (hasChanges) {
-      Alert.alert('Discard Changes', 'Are you sure you want to discard your changes?', [
-        { text: 'Keep', onPress: () => {} },
-        {
-          text: 'Discard',
-          onPress: () => {
-            setTitle(note.title);
-            setContent(note.content);
-            setIsEditing(false);
-            setHasChanges(false);
-          },
-        },
+      Alert.alert('Discard Changes', 'Discard your changes?', [
+        { text: 'Keep' },
+        { text: 'Discard', onPress: () => { setTitle(note.title); setContent(note.content); setIsEditing(false); setHasChanges(false); } },
       ]);
     } else {
       setIsEditing(false);
     }
   };
 
-  if (loading) {
-    return (
-      <View style={styles.container}>
-        <ActivityIndicator size="large" color={COLORS.primary} />
-      </View>
-    );
-  }
+  const handleDelete = () => {
+    Alert.alert('Delete Note', 'Delete this note permanently?', [
+      { text: 'Cancel' },
+      { text: 'Delete', onPress: async () => { await deleteNote(noteId); navigation.goBack(); } },
+    ]);
+  };
 
-  if (!note) {
-    return (
-      <View style={styles.container}>
-        <Text style={styles.errorText}>Note not found</Text>
-      </View>
-    );
-  }
-
-  const createdDate = new Date(note.createdAt).toLocaleDateString('en-US', {
-    weekday: 'short',
-    year: 'numeric',
-    month: 'short',
-    day: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-  });
-
-  const updatedDate = new Date(note.updatedAt).toLocaleDateString('en-US', {
-    weekday: 'short',
-    year: 'numeric',
-    month: 'short',
-    day: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-  });
+  if (loading) return <View style={styles.center}><ActivityIndicator /></View>;
+  if (!note) return <View style={styles.center}><Text>Note not found</Text></View>;
 
   return (
-    <KeyboardAvoidingView
-      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-      style={styles.container}
-    >
-      <View style={styles.header}>
-        <View style={styles.headerLeft}>
-          {isEditing ? (
-            <>
-              <TouchableOpacity onPress={handleCancel}>
-                <Text style={styles.cancelButton}>Cancel</Text>
-              </TouchableOpacity>
-            </>
-          ) : (
-            <TouchableOpacity onPress={() => navigation.goBack()}>
-              <MaterialCommunityIcons name="chevron-left" size={24} color={COLORS.primary} />
-            </TouchableOpacity>
-          )}
+    <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={styles.container}>
+      <View style={styles.toolbar}>
+        <View style={styles.row}>
+          {isEditing
+            ? <TouchableOpacity onPress={handleCancel}><Text style={styles.cancel}>Cancel</Text></TouchableOpacity>
+            : <TouchableOpacity onPress={() => navigation.goBack()}><Text style={styles.back}>Back</Text></TouchableOpacity>
+          }
         </View>
-
-        <View style={styles.headerRight}>
-          {isEditing ? (
-            <TouchableOpacity onPress={handleSave}>
-              <Text style={styles.saveButton}>Save</Text>
-            </TouchableOpacity>
-          ) : (
-            <>
-              <TouchableOpacity
-                onPress={() => setIsEditing(true)}
-                style={styles.headerIcon}
-              >
-                <MaterialCommunityIcons name="pencil" size={20} color={COLORS.primary} />
-              </TouchableOpacity>
-              <TouchableOpacity
-                onPress={handleDelete}
-                style={styles.headerIcon}
-              >
-                <MaterialCommunityIcons name="trash-can-outline" size={20} color={COLORS.error} />
-              </TouchableOpacity>
-            </>
-          )}
+        <View style={styles.row}>
+          {isEditing
+            ? <TouchableOpacity onPress={handleSave}><Text style={styles.save}>Save</Text></TouchableOpacity>
+            : <>
+                <TouchableOpacity onPress={() => setIsEditing(true)} style={styles.btn}><Text style={styles.btnText}>Edit</Text></TouchableOpacity>
+                <TouchableOpacity onPress={handleDelete} style={styles.btn}><Text style={styles.deleteText}>Delete</Text></TouchableOpacity>
+              </>
+          }
         </View>
       </View>
 
-      <ScrollView style={styles.content} showsVerticalScrollIndicator={false}>
+      <ScrollView style={styles.body} keyboardShouldPersistTaps="handled">
         {isEditing ? (
           <>
-            <TextInput
-              style={styles.titleInput}
-              value={title}
-              onChangeText={handleTitleChange}
-              placeholder="Title"
-              placeholderTextColor={COLORS.textLight}
-              multiline
-            />
+            <TextInput style={styles.titleInput} value={title} onChangeText={(t) => { setTitle(t); setHasChanges(true); }} placeholder="Title" multiline />
             <View style={styles.divider} />
-            <TextInput
-              style={styles.contentInput}
-              value={content}
-              onChangeText={handleContentChange}
-              placeholder="Note content"
-              placeholderTextColor={COLORS.textLight}
-              multiline
-              textAlignVertical="top"
-            />
+            <TextInput style={styles.contentInput} value={content} onChangeText={(t) => { setContent(t); setHasChanges(true); }} placeholder="Note content" multiline textAlignVertical="top" />
           </>
         ) : (
           <>
             <Text style={styles.title}>{title}</Text>
             <Text style={styles.content}>{content}</Text>
-            <View style={styles.metadata}>
-              <View style={styles.metadataItem}>
-                <MaterialCommunityIcons name="calendar" size={14} color={COLORS.textLight} />
-                <Text style={styles.metadataText}>Created: {createdDate}</Text>
-              </View>
-              {note.createdAt !== note.updatedAt && (
-                <View style={styles.metadataItem}>
-                  <MaterialCommunityIcons name="pencil-outline" size={14} color={COLORS.textLight} />
-                  <Text style={styles.metadataText}>Modified: {updatedDate}</Text>
-                </View>
-              )}
-            </View>
+            <Text style={styles.date}>Created: {new Date(note.createdAt).toLocaleString()}</Text>
           </>
         )}
       </ScrollView>
@@ -223,91 +96,30 @@ const NoteDetailScreen = ({ route, navigation }) => {
 };
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: COLORS.background,
-  },
-  header: {
+  container: { flex: 1, backgroundColor: '#fff' },
+  center: { flex: 1, justifyContent: 'center', alignItems: 'center' },
+  toolbar: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    paddingHorizontal: SPACING.lg,
-    paddingVertical: SPACING.md,
-    backgroundColor: COLORS.surface,
+    padding: 12,
     borderBottomWidth: 1,
-    borderBottomColor: COLORS.border,
+    borderBottomColor: '#ddd',
   },
-  headerLeft: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  headerRight: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  headerIcon: {
-    marginLeft: SPACING.lg,
-  },
-  cancelButton: {
-    fontSize: FONT_SIZES.base,
-    color: COLORS.textSecondary,
-    fontWeight: '500',
-  },
-  saveButton: {
-    fontSize: FONT_SIZES.base,
-    color: COLORS.primary,
-    fontWeight: '600',
-  },
-  content: {
-    flex: 1,
-    paddingHorizontal: SPACING.lg,
-    paddingVertical: SPACING.lg,
-  },
-  title: {
-    fontSize: FONT_SIZES.xl,
-    fontWeight: '600',
-    color: COLORS.textPrimary,
-    marginBottom: SPACING.md,
-  },
-  titleInput: {
-    fontSize: FONT_SIZES.xl,
-    fontWeight: '600',
-    color: COLORS.textPrimary,
-    marginBottom: SPACING.md,
-    paddingVertical: SPACING.sm,
-  },
-  divider: {
-    height: 1,
-    backgroundColor: COLORS.border,
-    marginBottom: SPACING.lg,
-  },
-  contentInput: {
-    fontSize: FONT_SIZES.base,
-    color: COLORS.textPrimary,
-    lineHeight: 24,
-    minHeight: 200,
-  },
-  metadata: {
-    marginTop: SPACING['2xl'],
-    paddingTop: SPACING.lg,
-    borderTopWidth: 1,
-    borderTopColor: COLORS.border,
-  },
-  metadataItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: SPACING.sm,
-  },
-  metadataText: {
-    fontSize: FONT_SIZES.sm,
-    color: COLORS.textLight,
-    marginLeft: SPACING.md,
-  },
-  errorText: {
-    fontSize: FONT_SIZES.base,
-    color: COLORS.error,
-    textAlign: 'center',
-  },
+  row: { flexDirection: 'row', alignItems: 'center' },
+  back: { fontSize: 15, color: '#333' },
+  cancel: { fontSize: 15, color: '#666' },
+  save: { fontSize: 15, color: '#333', fontWeight: '600' },
+  btn: { marginLeft: 16 },
+  btnText: { fontSize: 15, color: '#333' },
+  deleteText: { fontSize: 15, color: '#e53935' },
+  body: { flex: 1, padding: 16 },
+  titleInput: { fontSize: 20, fontWeight: '600', color: '#333', marginBottom: 12 },
+  divider: { height: 1, backgroundColor: '#ddd', marginBottom: 12 },
+  contentInput: { fontSize: 15, color: '#333', lineHeight: 22, minHeight: 200 },
+  title: { fontSize: 20, fontWeight: '600', color: '#333', marginBottom: 12 },
+  content: { fontSize: 15, color: '#333', lineHeight: 22, marginBottom: 24 },
+  date: { fontSize: 12, color: '#999' },
 });
 
 export default NoteDetailScreen;

@@ -1,17 +1,6 @@
 import React, { useState } from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-  TextInput,
-  TouchableOpacity,
-  KeyboardAvoidingView,
-  Platform,
-  Alert,
-} from 'react-native';
-import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
+import { View, Text, StyleSheet, TextInput, TouchableOpacity, KeyboardAvoidingView, Platform, Alert } from 'react-native';
 import { createNote } from '../utils/storage';
-import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS } from '../utils/theme';
 
 const CreateNoteScreen = ({ navigation }) => {
   const [title, setTitle] = useState('');
@@ -20,71 +9,48 @@ const CreateNoteScreen = ({ navigation }) => {
 
   const handleSave = async () => {
     if (!title.trim() && !content.trim()) {
-      Alert.alert('Empty Note', 'Please write something before saving');
+      Alert.alert('Empty Note', 'Write something before saving.');
       return;
     }
-
     setSaving(true);
-    try {
-      await createNote(title.trim() || 'Untitled Note', content);
-      setSaving(false);
-      navigation.goBack();
-    } catch (error) {
-      setSaving(false);
-      Alert.alert('Error', 'Failed to save the note');
-    }
+    await createNote(title.trim() || 'Untitled Note', content);
+    setSaving(false);
+    navigation.goBack();
   };
 
   const handleCancel = () => {
-    if ((title.trim() || content.trim()) === '') {
+    if (!title.trim() && !content.trim()) {
       navigation.goBack();
     } else {
-      Alert.alert('Discard Note', 'Are you sure you want to discard this note?', [
-        { text: 'Keep', onPress: () => {} },
-        {
-          text: 'Discard',
-          onPress: () => navigation.goBack(),
-        },
+      Alert.alert('Discard Note', 'Discard this note?', [
+        { text: 'Keep' },
+        { text: 'Discard', onPress: () => navigation.goBack() },
       ]);
     }
   };
 
   return (
-    <KeyboardAvoidingView
-      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-      style={styles.container}
-    >
-      <View style={styles.header}>
+    <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={styles.container}>
+      <View style={styles.toolbar}>
         <TouchableOpacity onPress={handleCancel} disabled={saving}>
-          <Text style={styles.cancelButton}>Cancel</Text>
+          <Text style={styles.cancel}>Cancel</Text>
         </TouchableOpacity>
-        <TouchableOpacity
-          style={[styles.saveButton, saving && styles.saveButtonDisabled]}
-          onPress={handleSave}
-          disabled={saving}
-        >
-          <Text style={styles.saveButtonText}>
-            {saving ? 'Saving...' : 'Save'}
-          </Text>
+        <TouchableOpacity onPress={handleSave} disabled={saving} style={styles.saveBtn}>
+          <Text style={styles.saveText}>{saving ? 'Saving...' : 'Save'}</Text>
         </TouchableOpacity>
       </View>
-
-      <View style={styles.content}>
+      <View style={styles.body}>
         <TextInput
           style={styles.titleInput}
           placeholder="Title"
-          placeholderTextColor={COLORS.textLight}
           value={title}
           onChangeText={setTitle}
           multiline
         />
-
         <View style={styles.divider} />
-
         <TextInput
           style={styles.contentInput}
           placeholder="Start writing..."
-          placeholderTextColor={COLORS.textLight}
           value={content}
           onChangeText={setContent}
           multiline
@@ -96,63 +62,22 @@ const CreateNoteScreen = ({ navigation }) => {
 };
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: COLORS.background,
-  },
-  header: {
+  container: { flex: 1, backgroundColor: '#fff' },
+  toolbar: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    paddingHorizontal: SPACING.lg,
-    paddingVertical: SPACING.md,
-    backgroundColor: COLORS.surface,
+    padding: 12,
     borderBottomWidth: 1,
-    borderBottomColor: COLORS.border,
+    borderBottomColor: '#ddd',
   },
-  cancelButton: {
-    fontSize: FONT_SIZES.base,
-    color: COLORS.textSecondary,
-    fontWeight: '500',
-  },
-  saveButton: {
-    paddingHorizontal: SPACING.xl,
-    paddingVertical: SPACING.sm,
-    backgroundColor: COLORS.primary,
-    borderRadius: BORDER_RADIUS.md,
-  },
-  saveButtonDisabled: {
-    opacity: 0.6,
-  },
-  saveButtonText: {
-    fontSize: FONT_SIZES.base,
-    fontWeight: '600',
-    color: COLORS.surface,
-  },
-  content: {
-    flex: 1,
-    paddingHorizontal: SPACING.lg,
-    paddingVertical: SPACING.lg,
-  },
-  titleInput: {
-    fontSize: FONT_SIZES.xl,
-    fontWeight: '600',
-    color: COLORS.textPrimary,
-    paddingVertical: SPACING.md,
-    marginBottom: SPACING.md,
-  },
-  divider: {
-    height: 1,
-    backgroundColor: COLORS.border,
-    marginBottom: SPACING.lg,
-  },
-  contentInput: {
-    flex: 1,
-    fontSize: FONT_SIZES.base,
-    color: COLORS.textPrimary,
-    paddingVertical: SPACING.md,
-    lineHeight: 24,
-  },
+  cancel: { fontSize: 15, color: '#666' },
+  saveBtn: { backgroundColor: '#333', paddingHorizontal: 16, paddingVertical: 8, borderRadius: 6 },
+  saveText: { color: '#fff', fontSize: 15, fontWeight: '600' },
+  body: { flex: 1, padding: 16 },
+  titleInput: { fontSize: 20, fontWeight: '600', color: '#333', marginBottom: 12 },
+  divider: { height: 1, backgroundColor: '#ddd', marginBottom: 12 },
+  contentInput: { flex: 1, fontSize: 15, color: '#333', lineHeight: 22 },
 });
 
 export default CreateNoteScreen;

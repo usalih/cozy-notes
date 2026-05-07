@@ -11,20 +11,19 @@
     },
     "android": {
       "adaptiveIcon": {
-        "foregroundImage": "./assets/adaptive-icon.png",
+        "foregroundImage": "./assets/logo.png",
         "backgroundColor": "#F5F5F0"
-      }
+      },
+      "package": "com.cozynotes"
     },
     "web": {
-      "favicon": "./assets/favicon.png"
+      "favicon": "./assets/logo.png"
     },
-    "plugins": [
-      [
-        "expo-font",
-        {
-          "fonts": []
-        }
-      ]
-    ]
+    "plugins": [],
+    "extra": {
+      "eas": {
+        "projectId": "abc20d79-8183-4755-a100-a72565fc65a8"
+      }
+    }
   }
 }
